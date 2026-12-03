@@ -12,9 +12,9 @@ namespace DDraw
 	class PrimarySurfaceImpl : public SurfaceImpl<TSurface>
 	{
 	public:
-		using SurfaceImpl<TSurface>::TDdsCaps;
-		using SurfaceImpl<TSurface>::TSurfaceDesc;
-		using SurfaceImpl<TSurface>::TUnlockParam;
+		using typename SurfaceImpl<TSurface>::TDdsCaps;
+		using typename SurfaceImpl<TSurface>::TSurfaceDesc;
+		using typename SurfaceImpl<TSurface>::TUnlockParam;
 
 		PrimarySurfaceImpl(Surface* data);
 

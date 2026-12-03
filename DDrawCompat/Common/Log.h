@@ -128,7 +128,15 @@ namespace Compat
 	template <typename T>
 	LogStream operator<<(LogStream os, T* ptr)
 	{
-		return os << static_cast<const T*>(ptr);
+		if constexpr (std::is_function_v<T>)
+		{
+			os.getStream() << ptr;
+			return os;
+		}
+		else
+		{
+			return os << static_cast<const T*>(ptr);
+		}
 	}
 
 	class LogStruct
@@ -402,7 +410,7 @@ namespace Compat
 		~LogFuncBase();
 
 		template <typename Param>
-		auto packParam(Param&& param)
+		static auto packParam(Param&& param)
 		{
 			if constexpr (std::is_lvalue_reference_v<Param>)
 			{
@@ -415,7 +423,7 @@ namespace Compat
 		}
 
 		template <typename... Params>
-		auto packParams(Params&&... params)
+		static auto packParams(Params&&... params)
 		{
 			return std::make_tuple(packParam(std::forward<Params>(params))...);
 		}
@@ -440,18 +448,18 @@ namespace Compat
 	public:
 		template <typename... Params>
 		LogFunc(const char* funcName, Params&&... params)
-			: LogFuncBase(funcName, [&, p = packParams(std::forward<Params>(params)...)](Log& log) { logParams(log, p); })
+			: LogFuncBase(funcName, [p = packParams(std::forward<Params>(params)...)](Log& log) { logParams(log, p); })
 		{
 		}
 
 	private:
 		template <int paramIndex>
-		void logParams(Log&)
+		static void logParams(Log&)
 		{
 		}
 
 		template <int paramIndex, typename... Params>
-		void logParams(Log& log, Params&... params)
+		static void logParams(Log& log, Params&... params)
 		{
 			if constexpr (paramIndex > 0)
 			{
@@ -467,7 +475,7 @@ namespace Compat
 		}
 
 		template <typename Pack>
-		void logParams(Log& log, const Pack& pack)
+		static void logParams(Log& log, const Pack& pack)
 		{
 			std::apply([&](auto&... params) { logParams<0>(log, params...); }, pack);
 		}

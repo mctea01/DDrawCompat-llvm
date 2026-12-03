@@ -250,8 +250,8 @@ namespace Direct3d
 		}
 
 		Compat::hookFunction("d3dim", "SurfaceFlipNotify", reinterpret_cast<void*&>(g_origSurfaceFlipNotify),
-			surfaceFlipNotify<g_origSurfaceFlipNotify>);
+			reinterpret_cast<void*>(static_cast<SurfaceFlipNotifyFunc>(&surfaceFlipNotify<g_origSurfaceFlipNotify>)));
 		Compat::hookFunction("d3dim700", "SurfaceFlipNotify", reinterpret_cast<void*&>(g_origSurfaceFlipNotify7),
-			surfaceFlipNotify<g_origSurfaceFlipNotify7>);
+			reinterpret_cast<void*>(static_cast<SurfaceFlipNotifyFunc>(&surfaceFlipNotify<g_origSurfaceFlipNotify7>)));
 	}
 }

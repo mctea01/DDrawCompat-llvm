@@ -20,16 +20,19 @@ $FileContent = @"
 #define VERSION_STRING "$VersionString"
 "@
 
-Try {
-    $PrevFileContent = [System.IO.File]::ReadAllText($VersionFile).Trim()
-}
-Catch [System.IO.FileNotFoundException] {
+$VersionFile = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($VersionFile)
+$Utf8 = [System.Text.UTF8Encoding]::new($false)
+$Bytes = $Utf8.GetBytes($FileContent + [Environment]::NewLine)
+$Unchanged = $false
+If ([System.IO.File]::Exists($VersionFile)) {
+    $Previous = [System.IO.File]::ReadAllBytes($VersionFile)
+    $Unchanged = [Convert]::ToBase64String($Previous) -ceq [Convert]::ToBase64String($Bytes)
 }
 
-If ( $FileContent -eq $PrevFileContent ) {
+If ($Unchanged) {
     Write-Host "Version: $VersionString (same as previous build)"
 }
 Else {
-    Write-Host "Version: $VersionString (differs from previous build)"
-    $FileContent | Out-File -FilePath $VersionFile
+    [System.IO.File]::WriteAllBytes($VersionFile, $Bytes)
+    Write-Host "Version: $VersionString (updated, UTF-8)"
 }

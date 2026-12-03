@@ -59,7 +59,7 @@ public:
 	}
 
 #define DEFINE_COMPOUND_ASSIGNMENT_OPERATOR(op) \
-	Vector& operator##op##=(const Vector& other) \
+	Vector& operator op##=(const Vector& other) \
 	{ \
 		return *this = *this op other; \
 	}
@@ -138,7 +138,7 @@ Vector<Elem, size> unaryOperation(Operator op, const Vector<Elem, size>& vec)
 		return unaryOperation([](Elem x) { return __VA_ARGS__; }, vec); \
 	}
 
-#define DEFINE_VECTOR_BUILTIN_BINARY_OPERATOR(op) DEFINE_VECTOR_BINARY_OPERATOR(operator ## op, x op y)
+#define DEFINE_VECTOR_BUILTIN_BINARY_OPERATOR(op) DEFINE_VECTOR_BINARY_OPERATOR(operator op, x op y)
 #define DEFINE_VECTOR_STD_BINARY_OPERATOR(op) DEFINE_VECTOR_BINARY_OPERATOR(op, std::op(x, y))
 
 DEFINE_VECTOR_BUILTIN_BINARY_OPERATOR(+);
